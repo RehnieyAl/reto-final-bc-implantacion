@@ -19,6 +19,7 @@ services:
   app:
     build:
       context: .
+      dockerfile: Dockerfile
       args:
         APP_VERSION: ${APP_VERSION}
     image: ${IMAGEN}:${APP_VERSION}

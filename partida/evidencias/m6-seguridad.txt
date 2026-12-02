@@ -1,0 +1,43 @@
+# Misión 6 — seguridad (2026-12-02 16:23:42)
+
+## ¿La contraseña de la base sigue en compose.yaml?
+No: compose.yaml usa ${POSTGRES_PASSWORD}
+10:      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+27:      DATABASE_URL: postgresql://veteninario_app:${POSTGRES_PASSWORD}@${POSTGRES_HOST}:5432/veteninario
+
+## Permisos de .env (claves enmascaradas)
+-rw------- 1 rehnieyal rehnieyal 146 dic  2 16:23 .env
+APP_VERSION=****
+IMAGEN=****
+POSTGRES_HOST=****
+RESTIC_PASSWORD=****
+POSTGRES_PASSWORD=****
+
+## Atributos del rol
+       rolname        | rolcanlogin | rolsuper | rolcreatedb | rolcreaterole 
+----------------------+-------------+----------+-------------+---------------
+ respaldo_veteninario | t           | f        | f           | f
+(1 row)
+
+     tablename     | select | insert | update | delete 
+-------------------+--------+--------+--------+--------
+ libros            | t      | f      | f      | f
+ mascotas          | t      | f      | f      | f
+ schema_migrations | t      | f      | f      | f
+(3 rows)
+
+## Prueba real con el rol: leer mascotas
+ mascotas 
+----------
+        5
+(1 row)
+
+## Prueba real con el rol: intentar escribir (debe fallar)
+ERROR:  permission denied for table mascotas
+(código de salida: 1)
+
+## Puertos publicados en el host
+app	8000/tcp
+db	5432/tcp
+proxy	443/tcp, 2019/tcp, 443/udp, 127.0.0.1:8393->80/tcp
+registro	127.0.0.1:9393->5000/tcp

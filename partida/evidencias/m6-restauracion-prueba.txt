@@ -1,0 +1,26 @@
+# Misión 6 — restauración de prueba en una base aislada (2026-12-02 16:24:15)
+Se restaura el último snapshot en la base temporal 'restauracion_prueba' (la base de producción no se toca).
+
+## Huella de producción (tabla|filas|md5)
+libros|3|ecadcb5e8fe4dfdb0ee70ab7f3fe203c
+mascotas|5|c8096e06af31554f5c8cb28ae8dc62df
+schema_migrations|2|cb60aee38a8d7f76f15ef68f4730c1da
+NOTICE:  database "restauracion_prueba" does not exist, skipping
+
+$ restic dump latest veteninario.dump | pg_restore -d restauracion_prueba --no-owner
+(exit restic dump=0 pg_restore=0)
+
+## Huella de la base restaurada
+libros|3|ecadcb5e8fe4dfdb0ee70ab7f3fe203c
+mascotas|5|c8096e06af31554f5c8cb28ae8dc62df
+schema_migrations|2|cb60aee38a8d7f76f15ef68f4730c1da
+
+## Mascotas restauradas
+1|Max|Perro|Labrador|4
+2|Luna|Gato|Siamés|2
+3|Rocky|Perro|Pastor Alemán|5
+4|Nina|Conejo|Mini Lop|1
+5|Simba|Gato|Persa|3
+
+RESULTADO: huellas IGUALES
+Base temporal eliminada.

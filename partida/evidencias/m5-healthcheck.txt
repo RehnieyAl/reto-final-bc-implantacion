@@ -1,0 +1,19 @@
+# Misión 5 — healthcheck del contenedor app (2026-12-02 16:22:58)
+
+$ docker compose exec app sh -c "command -v curl wget python"
+curl: no instalado
+wget: no instalado
+python: /usr/local/bin/python
+
+$ docker inspect --format "{{json .Config.Healthcheck}}" (app)
+{"Test":["CMD-SHELL","python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=2)\""],"Interval":10000000000,"Timeout":3000000000,"StartPeriod":15000000000,"Retries":3}
+
+$ docker inspect --format "{{.State.Health.Status}}" (app)
+healthy
+
+$ docker compose ps
+NAME                          IMAGE                COMMAND                  SERVICE    CREATED              STATUS                    PORTS
+reto-veteninario-app-1        veteninario:1.0.0    "sh -c 'uvicorn app.…"   app        About a minute ago   Up 58 seconds (healthy)   8000/tcp
+reto-veteninario-db-1         postgres:17-alpine   "docker-entrypoint.s…"   db         45 minutes ago       Up 45 minutes (healthy)   5432/tcp
+reto-veteninario-proxy-1      caddy:2-alpine       "caddy run --config …"   proxy      45 minutes ago       Up 45 minutes             443/tcp, 2019/tcp, 443/udp, 127.0.0.1:8393->80/tcp
+reto-veteninario-registro-1   registry:3           "/entrypoint.sh /etc…"   registro   45 minutes ago       Up 45 minutes             127.0.0.1:9393->5000/tcp

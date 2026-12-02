@@ -1,0 +1,43 @@
+# Misión 9 — restauración de desastre (2026-12-02 16:29:50)
+
+$ docker compose stop app
+ Container reto-veteninario-app-1 Stopping 
+ Container reto-veteninario-app-1 Stopped 
+
+$ restic snapshots --tag pre-jefe
+ID        Time                 Host          Tags        Paths              Size
+-------------------------------------------------------------------------------------
+a240e22e  2026-12-02 21:29:28  62ae280d54e4  pre-jefe    /veteninario.dump  8.225 KiB
+-------------------------------------------------------------------------------------
+Timestamps shown in UTC
+1 snapshots
+
+$ restic dump a240e22e veteninario.dump | pg_restore -U veteninario_app -d veteninario --clean --if-exists
+(exit restic dump=0 pg_restore=0)
+
+$ docker compose start app && esperar healthy
+ Container reto-veteninario-db-1 Waiting 
+ Container reto-veteninario-db-1 Healthy 
+ Container reto-veteninario-app-1 Starting 
+ Container reto-veteninario-app-1 Started 
+ Container reto-veteninario-app-1 Healthy 
+
+## Huella después de restaurar (tabla|filas|md5)
+libros|3|ecadcb5e8fe4dfdb0ee70ab7f3fe203c
+mascotas|5|c8096e06af31554f5c8cb28ae8dc62df
+schema_migrations|2|cb60aee38a8d7f76f15ef68f4730c1da
+
+## Mascotas restauradas
+1|Max|Perro|Labrador|4
+2|Luna|Gato|Siamés|2
+3|Rocky|Perro|Pastor Alemán|5
+4|Nina|Conejo|Mini Lop|1
+5|Simba|Gato|Persa|3
+
+## Permisos del rol de respaldo tras la restauración
+libros|t|f
+mascotas|t|f
+schema_migrations|t|f
+
+NAME                     IMAGE                              COMMAND                  SERVICE   CREATED         STATUS                   PORTS
+reto-veteninario-app-1   localhost:9393/veteninario:1.0.0   "sh -c 'uvicorn app.…"   app       3 minutes ago   Up 6 seconds (healthy)   8000/tcp

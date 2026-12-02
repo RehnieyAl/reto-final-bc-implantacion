@@ -1,0 +1,12 @@
+REQUISITO          ESPERADO               ENCONTRADO             ESTADO
+------------------------------------------------------------------------
+Procesadores       >= 1                   12                     CUMPLE
+RAM (MB)           >= 1024                7150                   CUMPLE
+Disco libre (GB)   >= 10 en /             34                     CUMPLE
+Arquitectura       x86_64 aarch64         x86_64                 CUMPLE
+Sistema operativo  ubuntu >= 22.04        cachyos 0              NO CUMPLE
+Docker             >= 24.0                29.9.2                 CUMPLE
+Puerto 80          libre                  libre                  CUMPLE
+Puerto 443         libre                  libre                  CUMPLE
+
+RESULTADO: 1 requisito(s) no se cumplen.

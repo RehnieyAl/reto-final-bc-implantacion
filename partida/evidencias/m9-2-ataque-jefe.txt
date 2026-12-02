@@ -1,0 +1,14 @@
+
+  👾👾👾  EL JEFE HA LLEGADO  👾👾👾
+  2026-12-02 16:29 — Un script mal escrito vació todas las tablas de veteninario.
+  La app sigue arriba... sirviendo listas vacías. El reloj del RTO ya corre.
+  Restaura desde tu respaldo restic y corre ./reto verificar.
+  (Menos de 10 minutos = insignia ⚡ Relámpago)
+
+         t         | count 
+-------------------+-------
+ libros            |     0
+ mascotas          |     0
+ schema_migrations |     2
+(3 rows)
+

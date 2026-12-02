@@ -1,0 +1,72 @@
+# Misión 7 — paso 5: rollback a 1.0.0 desde el registro (2026-12-02 16:26:25)
+
+$ sed -i s/APP_VERSION=1.0.1/APP_VERSION=1.0.0/ .env && rm migraciones/003_mejora.sql
+APP_VERSION=1.0.0
+IMAGEN=localhost:9393/veteninario
+002_mascota.sql
+
+$ docker image rm localhost:9393/veteninario:1.0.0   # solo quita la etiqueta local para forzar la descarga desde el registro
+Untagged: localhost:9393/veteninario:1.0.0
+
+$ docker compose pull app
+ Image localhost:9393/veteninario:1.0.0 Pulling 
+ Image localhost:9393/veteninario:1.0.0 Pulled 
+(exit 0)
+
+$ docker compose up -d --wait app
+ Container reto-veteninario-app-1 Waiting 
+ Container reto-veteninario-db-1 Healthy 
+ Container reto-veteninario-app-1 Healthy 
+(exit 0)
+
+Tiempo del rollback (desde editar .env hasta app healthy): 7 s
+Tiempo desde el despliegue fallido hasta app healthy: 83 s (incluye el diagnóstico)
+
+# paso 6: verificación de la versión recuperada
+NAME                     IMAGE                              COMMAND                  SERVICE   CREATED         STATUS                   PORTS
+reto-veteninario-app-1   localhost:9393/veteninario:1.0.0   "sh -c 'uvicorn app.…"   app       6 seconds ago   Up 5 seconds (healthy)   8000/tcp
+$ imagen del contenedor
+localhost:9393/veteninario:1.0.0  (sha256:586c0df58bf4aafc159ec34ea9e33cbdc009ebee8aaa8934fd9d30d961226f7a)
+$ curl .../api/version
+{"version":"1.0.0"}
+
+$ schema_migrations
+001_libros
+002_mascota
+
+$ huella de la base (tabla|filas|md5) — comparar con m6-restauracion-prueba.txt
+libros|3|ecadcb5e8fe4dfdb0ee70ab7f3fe203c
+mascotas|5|c8096e06af31554f5c8cb28ae8dc62df
+schema_migrations|2|cb60aee38a8d7f76f15ef68f4730c1da
+
+$ prueba de humo oficial tras el rollback
+OK    health responde 200
+OK    frontend responde 200
+OK    listado de libros responde
+OK    crear libro devuelve 201
+OK    ISBN duplicado devuelve 409
+OK    datos inválidos devuelven 422
+INFO  versión desplegada: 1.0.0
+
+RESULTADO: todas las pruebas pasaron.
+(exit 0)
+
+$ prueba de humo del dominio tras el rollback
+OK    frontend responde 200 por el proxy
+OK    health responde 200
+OK    health informa status ok
+OK    version responde 200
+INFO  versión desplegada: 1.0.0
+OK    versión es la esperada
+OK    listado de libros responde 200
+OK    crear libro devuelve 201
+OK    ISBN duplicado devuelve 409
+OK    datos inválidos devuelven 422
+OK    limpieza del libro de prueba
+OK    mascotas tiene 5 filas (mínimo 5)
+OK    mascotas sin datos inválidos
+OK    migración 002 registrada
+
+RESULTADO: todas las pruebas pasaron.
+(exit 0)
+DELETE 1

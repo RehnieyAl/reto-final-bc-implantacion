@@ -1,0 +1,11 @@
+DOMINIO=veteninario
+SLUG=veteninario
+BD=veteninario
+USUARIO=veteninario_app
+CLAVE=6c5b46166b115ab01782e775
+PUERTO=8393
+PUERTO_REG=9393
+ROL_RESPALDO=respaldo_veteninario
+LOG_SIZE=20m
+LOG_FILES=2
+INICIO=1796235741

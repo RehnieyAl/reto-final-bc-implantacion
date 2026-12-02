@@ -1,0 +1,16 @@
+OK    frontend responde 200 por el proxy
+OK    health responde 200
+OK    health informa status ok
+OK    version responde 200
+INFO  versión desplegada: 1.0.0
+OK    versión es la esperada
+OK    listado de libros responde 200
+OK    crear libro devuelve 201
+OK    ISBN duplicado devuelve 409
+OK    datos inválidos devuelven 422
+OK    limpieza del libro de prueba
+OK    mascotas tiene 5 filas (mínimo 5)
+OK    mascotas sin datos inválidos
+OK    migración 002 registrada
+
+RESULTADO: todas las pruebas pasaron.

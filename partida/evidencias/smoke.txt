@@ -1,0 +1,9 @@
+OK    health responde 200
+OK    frontend responde 200
+OK    listado de libros responde
+OK    crear libro devuelve 201
+OK    ISBN duplicado devuelve 409
+OK    datos inválidos devuelven 422
+INFO  versión desplegada: 1.0.0
+
+RESULTADO: todas las pruebas pasaron.

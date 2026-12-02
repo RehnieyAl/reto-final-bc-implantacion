@@ -1,0 +1,14 @@
+{
+	auto_https off
+}
+
+# Tu sistema, publicado con nombre propio.
+http://veteninario.localhost {
+	reverse_proxy app:8000
+}
+
+# Marcador del reto (no lo toques).
+http://marcador.localhost {
+	root * /srv/marcador
+	file_server
+}

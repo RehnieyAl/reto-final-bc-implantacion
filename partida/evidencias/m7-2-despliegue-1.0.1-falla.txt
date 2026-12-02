@@ -1,0 +1,90 @@
+# Misión 7 — paso 4: construir, publicar y desplegar 1.0.1 (2026-12-02 16:25:02)
+
+$ cat entrega-1.0.1/003_mejora.sql
+-- Entrega 1.0.1 del equipo de desarrollo: agrega la editorial a los libros.
+ALTER TABLE libros ADD COLUMN editorial VARCHAR(80) NOT NUL;
+
+$ .env -> APP_VERSION=1.0.1 IMAGEN=localhost:9393/veteninario 
+
+$ docker compose build app
+(exit 0)
+localhost:9393/veteninario:1.0.1  87eeb8a0c941
+veteninario:1.0.0  586c0df58bf4
+localhost:9393/veteninario:1.0.0  586c0df58bf4
+
+$ docker compose push app
+ 8bc19fe30450  
+ 6f9dd3391ed9  
+ localhost:9393/veteninario:1.0.1 Pushed 
+(exit 0)
+$ curl http://127.0.0.1:9393/v2/veteninario/tags/list
+{"name":"veteninario","tags":["1.0.0","1.0.1"]}
+
+
+$ docker compose up -d app   (16:25:09)
+ Container reto-veteninario-db-1 Running 
+ Container reto-veteninario-app-1 Recreate 
+ Container reto-veteninario-app-1 Recreated 
+ Container reto-veteninario-db-1 Waiting 
+ Container reto-veteninario-db-1 Healthy 
+ Container reto-veteninario-app-1 Starting 
+ Container reto-veteninario-app-1 Started 
+(exit 0)
+
+$ docker compose ps -a app
+NAME                     IMAGE                              COMMAND                  SERVICE   CREATED          STATUS                      PORTS
+reto-veteninario-app-1   localhost:9393/veteninario:1.0.1   "sh -c 'uvicorn app.…"   app       24 seconds ago   Exited (3) 11 seconds ago   
+
+$ docker compose logs app (últimas líneas)
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/app/app/main.py", line 50, in ciclo_de_vida
+    aplicar_migraciones()
+    ~~~~~~~~~~~~~~~~~~~^^
+  File "/app/app/main.py", line 43, in aplicar_migraciones
+    conn.execute(archivo.read_text())
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/psycopg/connection.py", line 304, in execute
+    raise ex.with_traceback(None)
+psycopg.errors.SyntaxError: syntax error at or near "NUL"
+LINE 2: ALTER TABLE libros ADD COLUMN editorial VARCHAR(80) NOT NUL;
+                                                                ^
+
+ERROR:    Application startup failed. Exiting.
+
+$ curl -i .../api/version por el proxy
+HTTP/1.1 502 Bad Gateway
+
+$ prueba de humo contra 1.0.1
+FALLA frontend responde 200 por el proxy (esperado 200, obtenido 502)
+FALLA health responde 200 (esperado 200, obtenido 502)
+FALLA health informa status ok (esperado ok, obtenido )
+FALLA version responde 200 (esperado 200, obtenido 502)
+INFO  versión desplegada: desconocida
+FALLA versión es la esperada (esperado 1.0.1, obtenido )
+FALLA listado de libros responde 200 (esperado 200, obtenido 502)
+FALLA crear libro devuelve 201 (esperado 201, obtenido 502)
+(exit 141)
+
+$ schema_migrations y columnas de libros tras el fallo
+   version   
+-------------
+ 001_libros
+ 002_mascota
+(2 rows)
+
+ column_name 
+-------------
+ id
+ isbn
+ titulo
+ autor
+ anio
+(5 rows)
+
+ mascotas 
+----------
+        5
+(1 row)
+
+(nota: el exit 141 es SIGPIPE porque la salida se cortó con head; sin cortar, el script sale con 1 al haber fallos)

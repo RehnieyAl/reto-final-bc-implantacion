@@ -1,0 +1,38 @@
+# Misión 9 — auditoría integral antes del jefe (2026-12-02 16:29:26)
+
+M1 requisitos: RESULTADO: 1 requisito(s) no se cumplen.
+M2 migración: 002_mascota.sql
+M3 imagen app: localhost:9393/veteninario:1.0.0 · /api/version (dentro): {"version":"1.0.0"}
+M4 proxy: {"status":"ok","version":"1.0.0"}
+M5 health: healthy · smoke.txt: RESULTADO: todas las pruebas pasaron.
+M6 contraseña en compose.yaml: 0 apariciones · .env -rw-------
+ERROR:  column "," does not exist
+LINE 1: SELECT string_agg(version, "," ORDER BY version) FROM schema...
+                                   ^
+M7 registro: {"name":"veteninario","tags":["1.0.0","1.0.1"]} · migraciones: 
+M8 logs: {"max-file":"2","max-size":"20m"} · runbook: 683 palabras
+
+## Huella de la base antes del jefe (tabla|filas|md5)
+libros|3|ecadcb5e8fe4dfdb0ee70ab7f3fe203c
+mascotas|5|c8096e06af31554f5c8cb28ae8dc62df
+schema_migrations|2|cb60aee38a8d7f76f15ef68f4730c1da
+
+## Respaldo nuevo con los datos actuales
+
+Files:           1 new,     0 changed,     0 unmodified
+Dirs:            0 new,     0 changed,     0 unmodified
+Added to the repository: 8.519 KiB (2.605 KiB stored)
+
+processed 1 files, 8.225 KiB in 0:00
+snapshot a240e22e saved
+(exit pg_dump=0 restic=0)
+ID        Time                 Host          Tags        Paths              Size
+-------------------------------------------------------------------------------------
+bb27b42b  2026-12-02 21:23:53  d4d77e557a33  m6          /veteninario.dump  8.225 KiB
+f0fa1741  2026-12-02 21:24:47  d388b440ca57  pre-1.0.1   /veteninario.dump  8.225 KiB
+a240e22e  2026-12-02 21:29:28  62ae280d54e4  pre-jefe    /veteninario.dump  8.225 KiB
+-------------------------------------------------------------------------------------
+Timestamps shown in UTC
+3 snapshots
+no errors were found
+M7 migraciones (repetido; la consulta anterior tenía un error de comillas): 001_libros,002_mascota

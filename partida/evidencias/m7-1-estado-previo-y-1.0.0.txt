@@ -1,0 +1,70 @@
+# Misión 7 — paso 1: estado estable antes del despliegue (2026-12-02 16:24:46)
+
+$ grep -E "^(APP_VERSION|IMAGEN)=" .env
+APP_VERSION=1.0.0
+IMAGEN=veteninario
+
+$ curl http://veteninario.localhost:8393/api/version
+{"version":"1.0.0"}
+
+$ imagen del contenedor app
+veteninario:1.0.0  (sha256:586c0df58bf4aafc159ec34ea9e33cbdc009ebee8aaa8934fd9d30d961226f7a)
+
+NAME                     IMAGE               COMMAND                  SERVICE   CREATED         STATUS                   PORTS
+reto-veteninario-app-1   veteninario:1.0.0   "sh -c 'uvicorn app.…"   app       2 minutes ago   Up 2 minutes (healthy)   8000/tcp
+
+$ schema_migrations
+   version   |          aplicada_en          
+-------------+-------------------------------
+ 001_libros  | 2026-12-02 20:37:17.254572+00
+ 002_mascota | 2026-12-02 20:37:17.254572+00
+(2 rows)
+
+$ registro antes de publicar
+{"repositories":[]}
+
+
+# paso 2: respaldo previo al despliegue (rol de solo lectura)
+
+Files:           1 new,     0 changed,     0 unmodified
+Dirs:            0 new,     0 changed,     0 unmodified
+Added to the repository: 8.519 KiB (2.608 KiB stored)
+
+processed 1 files, 8.225 KiB in 0:00
+snapshot f0fa1741 saved
+(exit pg_dump=0 restic=0)
+ID        Time                 Host          Tags        Paths              Size
+-------------------------------------------------------------------------------------
+bb27b42b  2026-12-02 21:23:53  d4d77e557a33  m6          /veteninario.dump  8.225 KiB
+f0fa1741  2026-12-02 21:24:47  d388b440ca57  pre-1.0.1   /veteninario.dump  8.225 KiB
+-------------------------------------------------------------------------------------
+Timestamps shown in UTC
+2 snapshots
+
+# paso 3: publicar la 1.0.0 en el registro local
+$ docker tag veteninario:1.0.0 localhost:9393/veteninario:1.0.0 && docker push localhost:9393/veteninario:1.0.0
+The push refers to repository [localhost:9393/veteninario]
+57381857258f: Waiting
+4a633c382b06: Pushed
+cd384decb927: Pushed
+463aa101532a: Pushed
+8bc19fe30450: Pushed
+bc460e07bce0: Pushed
+6f9dd3391ed9: Waiting
+09733532ec73: Waiting
+ade8c331d4b6: Waiting
+6f9dd3391ed9: Waiting
+09733532ec73: Waiting
+ade8c331d4b6: Waiting
+09733532ec73: Pushed
+ade8c331d4b6: Pushed
+062e450697fa: Pushed
+57381857258f: Pushed
+6f9dd3391ed9: Pushed
+a43e2dd730ac: Pushed
+6a1694f47582: Pushed
+1.0.0: digest: sha256:586c0df58bf4aafc159ec34ea9e33cbdc009ebee8aaa8934fd9d30d961226f7a size: 2933
+(exit 0)
+$ curl http://127.0.0.1:9393/v2/veteninario/tags/list
+{"name":"veteninario","tags":["1.0.0"]}
+

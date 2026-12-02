@@ -1,0 +1,124 @@
+# Misión 8 — revisión de mantenimiento (2026-12-02 16:27:21)
+Sistema operativo: CachyOS · kernel 7.1.4-1-cachyos
+
+## Contenedores
+NAME                          IMAGE                              COMMAND                  SERVICE    CREATED          STATUS                    PORTS
+reto-veteninario-app-1        localhost:9393/veteninario:1.0.0   "sh -c 'uvicorn app.…"   app        30 seconds ago   Up 19 seconds (healthy)   8000/tcp
+reto-veteninario-db-1         postgres:17-alpine                 "docker-entrypoint.s…"   db         50 minutes ago   Up 50 minutes (healthy)   5432/tcp
+reto-veteninario-proxy-1      caddy:2-alpine                     "caddy run --config …"   proxy      50 minutes ago   Up 50 minutes             443/tcp, 2019/tcp, 443/udp, 127.0.0.1:8393->80/tcp
+reto-veteninario-registro-1   registry:3                         "/entrypoint.sh /etc…"   registro   50 minutes ago   Up 50 minutes             127.0.0.1:9393->5000/tcp
+
+## Rotación de logs del contenedor app
+{"Type":"json-file","Config":{"max-file":"2","max-size":"20m"}}
+
+## CPU y RAM (docker stats --no-stream)
+NAME                          CPU %     MEM USAGE / LIMIT     MEM %
+reto-veteninario-app-1        0.10%     41.83MiB / 6.983GiB   0.59%
+reto-veteninario-db-1         2.51%     9.113MiB / 6.983GiB   0.13%
+reto-veteninario-proxy-1      0.07%     13.21MiB / 6.983GiB   0.18%
+reto-veteninario-registro-1   0.00%     33.59MiB / 6.983GiB   0.47%
+
+## Memoria del host (free -h)
+               total       usado       libre  compartido   búf/caché  disponible
+Mem:           7,0Gi       5,5Gi       489Mi        42Mi       1,6Gi       1,5Gi
+Inter:         7,0Gi       6,0Gi       1,0Gi
+
+## Disco del host (df -h /, /home y raíz de Docker)
+S.ficheros     Tamaño Usados  Disp Uso% Montado en
+/dev/nvme0n1p6   128G    92G   34G  74% /
+/dev/nvme0n1p6   128G    92G   34G  74% /home
+
+## Espacio usado por Docker (docker system df)
+TYPE            TOTAL     ACTIVE    SIZE      RECLAIMABLE
+Images          303       14        29.84GB   12.84GB (43%)
+Containers      23        8         683.5MB   583MB (85%)
+Local Volumes   70        4         3.129GB   2.782GB (88%)
+Build Cache     0         0         0B        0B
+
+## Imágenes del sistema
+REPOSITORY:TAG                       IMAGE ID       SIZE
+localhost:9393/veteninario:1.0.1     87eeb8a0c941   257MB
+veteninario:1.0.0                    586c0df58bf4   257MB
+localhost:9393/veteninario:1.0.0     586c0df58bf4   257MB
+reto-base:1                          ca6e4e2790c0   257MB
+caddy:2-alpine                       003a97808e78   93.5MB
+registry:3                           82f6ff4a7f98   88.3MB
+caddy:2.11-alpine                    d8542f48d34a   94.6MB
+postgres:17-alpine                   742f40ea20b9   424MB
+restic/restic:0.19.1                 136600b6ff68   67.1MB
+
+## Volúmenes y redes del proyecto
+DRIVER    VOLUME NAME
+local     reto-veteninario_datos
+local     reto-veteninario_registro
+d1fbeff02666   localhost:9393/veteninario:1.0.0   "sh -c 'uvicorn app.…"   0               0B        40 seconds ago   Up 26 seconds (healthy)     reto-veteninario-app-1
+b137d2977fb8   postgres:17-alpine                 "docker-entrypoint.s…"   1               4.1kB     50 minutes ago   Up 50 minutes (healthy)     reto-veteninario-db-1
+ed57d59491bc   caddy:2-alpine                     "caddy run --config …"   0               12.3kB    50 minutes ago   Up 50 minutes               reto-veteninario-proxy-1
+78cf3b87567d   registry:3                         "/entrypoint.sh /etc…"   1               0B        50 minutes ago   Up 50 minutes               reto-veteninario-registro-1
+VOLUME NAME                                                        LINKS     SIZE
+reto-veteninario_datos                                             1         65.14MB
+reto-veteninario_registro                                          1         61.57MB
+NETWORK ID     NAME                       DRIVER    SCOPE
+b95271ffc4b9   reto-veteninario_default   bridge    local
+
+## Tamaño de los logs del contenedor app
+ls: no se puede acceder a '<log de app> Permiso denegado
+(el archivo de log está en /var/lib/docker y solo lo lee root; el límite lo garantiza la rotación 20m x 2 = 40 MB como máximo)
+
+## Errores en logs recientes (última hora)
+app: 0
+db: 8
+proxy: 9
+Análisis de esas líneas (revisadas una por una con grep):
+- app 0: el contenedor se recreó al aplicar la rotación, sus logs empiezan de cero.
+- db: 6x 'duplicate key ... libros_isbn_key' = la prueba de humo comprueba a propósito que un ISBN repetido devuelve 409;
+  1x 'permission denied for table mascotas' = mi prueba de que el rol de respaldo no puede escribir (misión 6);
+  1x 'syntax error at or near "NUL"' = migración 003 de la entrega 1.0.1 (misión 7).
+- proxy: 9x 502 'lookup app ... no such host / i/o timeout' = la app estaba caída o recreándose durante la 1.0.1 y el rollback.
+Ninguno corresponde a un problema abierto.
+
+## Disponibilidad por el proxy
+health: HTTP 200 en 0.025621s
+{"version":"1.0.0"}
+
+## PostgreSQL
+/var/run/postgresql:5432 - accepting connections
+                                         version                                          
+------------------------------------------------------------------------------------------
+ PostgreSQL 17.10 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+(1 row)
+
+ tamano_bd | conexiones 
+-----------+------------
+ 7718 kB   |          1
+(1 row)
+
+      relname      | n_live_tup | n_dead_tup | last_autovacuum 
+-------------------+------------+------------+-----------------
+ libros            |          3 |         12 | 
+ mascotas          |          5 |          0 | 
+ schema_migrations |          2 |          0 | 
+(3 rows)
+
+## Registro de imágenes
+{"repositories":["veteninario"]}
+
+{"name":"veteninario","tags":["1.0.0","1.0.1"]}
+
+
+## Integridad de los respaldos
+ID        Time                 Host          Tags        Paths              Size
+-------------------------------------------------------------------------------------
+bb27b42b  2026-12-02 21:23:53  d4d77e557a33  m6          /veteninario.dump  8.225 KiB
+f0fa1741  2026-12-02 21:24:47  d388b440ca57  pre-1.0.1   /veteninario.dump  8.225 KiB
+-------------------------------------------------------------------------------------
+Timestamps shown in UTC
+2 snapshots
+create exclusive lock for repository
+load indexes
+check all packs
+check snapshots, trees and blobs
+[0:00] 100.00%  2 / 2 snapshots
+no errors were found
+(exit check: 0)
+1,1M	respaldos/restic

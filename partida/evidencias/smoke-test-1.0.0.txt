@@ -1,0 +1,8 @@
+OK    health responde 200
+FALLA listado de mascotas responde 200 (esperado 200, obtenido 404)
+FALLA crear mascota devuelve 201 (esperado 201, obtenido 405)
+FALLA datos invalidos devuelven 422 (esperado 422, obtenido 405)
+OK    version responde 200
+INFO  version desplegada: 1.0.0
+
+RESULTADO: 3 prueba(s) fallaron.

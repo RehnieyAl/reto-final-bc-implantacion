@@ -1,0 +1,46 @@
+# Misión 6 — respaldo restic (2026-12-02 16:23:48)
+
+$ restic init
+created restic repository a4dd7ca9fc at /r/restic
+
+Please note that knowledge of your password is required to access
+the repository. Losing your password means that your data is
+irrecoverably lost.
+(exit 0)
+
+## Estado de la base al respaldar
+         t         | count 
+-------------------+-------
+ libros            |     3
+ mascotas          |     5
+ schema_migrations |     2
+(3 rows)
+
+$ docker compose exec -T db pg_dump -U respaldo_veteninario -Fc veteninario | restic backup --stdin --stdin-filename veteninario.dump --tag m6
+
+Files:           1 new,     0 changed,     0 unmodified
+Dirs:            0 new,     0 changed,     0 unmodified
+Added to the repository: 8.519 KiB (2.608 KiB stored)
+
+processed 1 files, 8.225 KiB in 0:00
+snapshot bb27b42b saved
+(códigos de la tubería no capturados: la shell era zsh y PIPESTATUS es de bash; la validez del volcado se comprueba en m6-restauracion-prueba.txt)
+
+$ restic snapshots
+ID        Time                 Host          Tags        Paths              Size
+-------------------------------------------------------------------------------------
+bb27b42b  2026-12-02 21:23:53  d4d77e557a33  m6          /veteninario.dump  8.225 KiB
+-------------------------------------------------------------------------------------
+Timestamps shown in UTC
+1 snapshots
+
+$ restic check --read-data
+create exclusive lock for repository
+load indexes
+check all packs
+check snapshots, trees and blobs
+[0:00] 100.00%  1 / 1 snapshots
+read all data
+[0:00] 100.00%  2 / 2 packs
+no errors were found
+(exit 0)

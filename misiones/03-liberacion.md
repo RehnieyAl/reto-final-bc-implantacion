@@ -18,7 +18,7 @@ Construir la imagen de tu sistema (la app de referencia + tu migración 002) con
 
 ### Pista 1
 
-Todo se maneja desde `partida/` con Compose: `docker compose up -d --build app`. Si algo
+Todo se maneja desde `partida/` con Compose: ``. Si algo
 falla, lee el mensaje: `docker compose ps -a` y `docker compose logs app` cuentan la historia.
 Revisa `Dockerfile`, `compose.yaml` y `.env`.
 
